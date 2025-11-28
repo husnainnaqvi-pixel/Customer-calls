@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales Call Intelligence Dashboard - Easy Agile</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #1a202c;
+            line-height: 1.6;
+            padding: 40px 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            color: #2d3748;
+            margin-bottom: 10px;
+        }
+        
+        .header .meta {
+            color: #718096;
+            font-size: 1em;
+        }
+        
+        .exec-summary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        .exec-summary h2 {
+            font-size: 2em;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .exec-summary ul {
+            list-style: none;
+        }
+        
+        .exec-summary li {
+            padding: 15px 0;
+            padding-left: 40px;
+            position: relative;
+            font-size: 1.1em;
+            line-height: 1.8;
+        }
+        
+        .exec-summary li:before {
+            content: "→";
+            position: absolute;
+            left: 0;
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+        
+        .card h3 {
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            color: #2d3748;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.7em;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .badge.critical { background: #fc8181; color: white; }
+        .badge.high { background: #f6ad55; color: white; }
+        .badge.medium { background: #68d391; color: white; }
+        .badge.low { background: #63b3ed; color: white; }
+        
+        .pain-point {
+            background: #fff5f5;
+            border-left: 4px solid #fc8181;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+        
+        .pain-point .title {
+            font-weight: 600;
+            color: #c53030;
+            margin-bottom: 5px;
+        }
+        
+        .pain-point .frequency {
+            font-size: 0.85em;
+            color: #718096;
+        }
+        
+        .quote-box {
+            background: #edf2f7;
+            border-left: 4px solid #4c51bf;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 5px;
+            font-style: italic;
+        }
+        
+        .quote-box .quote {
+            color: #2d3748;
+            font-size: 1.05em;
+            line-height: 1.7;
+            margin-bottom: 10px;
+        }
+        
+        .quote-box .author {
+            color: #4c51bf;
+            font-weight: 600;
+            font-style: normal;
+            font-size: 0.9em;
+        }
+        
+        .cluster {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            padding: 25px;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+        
+        .cluster h4 {
+            color: #2d3748;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+        
+        .cluster .tagline {
+            font-style: italic;
+            color: #4a5568;
+            margin-bottom: 10px;
+        }
+        
+        .cluster ul {
+            list-style: none;
+            padding-left: 20px;
+        }
+        
+        .cluster li {
+            padding: 5px 0;
+            color: #2d3748;
+        }
+        
+        .cluster li:before {
+            content: "•";
+            color: #667eea;
+            font-weight: bold;
+            display: inline-block;
+            width: 1em;
+            margin-left: -1em;
+        }
+        
+        .risk-alert {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .risk-item {
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 10px;
+            border-left: 6px solid;
+        }
+        
+        .risk-item.high {
+            background: #fff5f5;
+            border-color: #fc8181;
+        }
+        
+        .risk-item.medium {
+            background: #fffaf0;
+            border-color: #f6ad55;
+        }
+        
+        .risk-item h4 {
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .risk-item ul {
+            margin-left: 20px;
+            color: #4a5568;
+        }
+        
+        .opportunity {
+            background: linear-gradient(135deg, #d4fc79 0%, #96e6a1 100%);
+            padding: 25px;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+        
+        .opportunity h4 {
+            color: #22543d;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+        
+        .opportunity p {
+            color: #2d3748;
+            margin-bottom: 10px;
+        }
+        
+        .opportunity .target {
+            font-size: 0.9em;
+            color: #276749;
+            font-weight: 600;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+        
+        .stat-box {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .stat-box .number {
+            font-size: 3em;
+            font-weight: bold;
+            color: #667eea;
+            display: block;
+            margin-bottom: 10px;
+        }
+        
+        .stat-box .label {
+            color: #718096;
+            font-size: 0.95em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .icon {
+            font-size: 1.5em;
+        }
+        
+        .full-width {
+            grid-column: 1 / -1;
+        }
+        
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .exec-summary h2 {
+                font-size: 1.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>📊 CSM Call Intelligence Dashboard</h1>
+            <p class="meta">11 Customer & Prospect Calls Analyzed | October - November 2025</p>
+        </div>
+
+        <!-- Stats Overview -->
+        <div class="stats-grid">
+            <div class="stat-box">
+                <span class="number">11</span>
+                <span class="label">Calls Analyzed</span>
+            </div>
+            <div class="stat-box">
+                <span class="number">3</span>
+                <span class="label">High Risk Accounts</span>
+            </div>
+            <div class="stat-box">
+                <span class="number">9</span>
+                <span class="label">Top Pain Points</span>
+            </div>
+            <div class="stat-box">
+                <span class="number">6</span>
+                <span class="label">Theme Clusters</span>
+            </div>
+        </div>
+
+        <!-- Product Breakdown -->
+        <div class="card full-width" style="background: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%); color: white;">
+            <h3 style="color: white;"><span class="icon">📦</span>Easy Agile Products Discussed</h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 20px; margin-top: 20px;">
+                <div style="background: rgba(255,255,255,0.2); padding: 20px; border-radius: 10px; backdrop-filter: blur(10px);">
+                    <h4 style="color: white; margin-bottom: 15px; font-size: 1.3em;">Programs (8 calls - 73%)</h4>
+                    <ul style="list-style: none; padding: 0; color: white;">
+                        <li style="padding: 5px 0;">✓ Amanda/AF Group - PI Planning at scale</li>
+                        <li style="padding: 5px 0;">✓ Mac/Patrick - Trial setup for leadership demo</li>
+                        <li style="padding: 5px 0;">✓ Ivan/Odo - Cross-project dependencies</li>
+                        <li style="padding: 5px 0;">✓ Megha/Biogen - Demo & capabilities overview</li>
+                        <li style="padding: 5px 0;">✓ Robert/Biogen - Demo environment setup</li>
+                        <li style="padding: 5px 0;">✓ Purani - SAFe implementation, PI objectives</li>
+                        <li style="padding: 5px 0;">✓ Jyri/Emtel - Cross-program dependencies</li>
+                        <li style="padding: 5px 0;">✓ Galina/T-Systems - Configuration issues</li>
+                    </ul>
+                </div>
+                <div style="background: rgba(255,255,255,0.2); padding: 20px; border-radius: 10px; backdrop-filter: blur(10px);">
+                    <h4 style="color: white; margin-bottom: 15px; font-size: 1.3em;">Roadmaps (3 calls - 27%)</h4>
+                    <ul style="list-style: none; padding: 0; color: white;">
+                        <li style="padding: 5px 0;">✓ Radek - Cloud vs DC feature parity</li>
+                        <li style="padding: 5px 0;">✓ Ivon/Netherlands (2 calls) - Filtering requirements</li>
+                        <li style="padding: 5px 0;">✓ Jackie Dennis - New PO exploring product</li>
+                    </ul>
+                </div>
+            </div>
+            <div style="margin-top: 25px; padding: 20px; background: rgba(255,255,255,0.15); border-radius: 10px; backdrop-filter: blur(10px);">
+                <p style="margin: 0; font-size: 1.05em;"><strong>Key Insight:</strong> Programs dominates conversations (73% of calls), reflecting enterprise SAFe adoption as primary use case. Roadmaps discussions (27%) focus on feature parity, filtering capabilities, and new user onboarding. No TeamRhythm calls in this set.</p>
+            </div>
+        </div>
+
+        <!-- Executive Summary -->
+        <div class="exec-summary">
+            <h2><span class="icon">⚡</span>Executive Summary</h2>
+            <ul>
+                <li><strong>Primary Pain:</strong> Teams struggle with cross-project visibility and dependency management at scale. Multiple teams need a "big picture" view but face setup complexity.</li>
+                <li><strong>Adoption Barrier:</strong> High complexity for new users. Teams need hands-on implementation support, not just documentation. Current onboarding leaves users stuck.</li>
+                <li><strong>Pricing Pressure:</strong> Extended trials (18-24 months) signal hesitation to commit. Customers need proof of value, but free usage undermines urgency.</li>
+                <li><strong>Feature Gaps:</strong> Cloud vs. Data Center parity is a major blocker. Missing features like advanced filtering, fourth-tier hierarchy, cross-program dependencies, and committed/uncommitted objectives reporting.</li>
+                <li><strong>Decision Complexity:</strong> Multiple stakeholders with unclear buying authority creates long evaluation cycles and stalled deals.</li>
+            </ul>
+        </div>
+
+        <!-- Top Pain Points -->
+        <div class="card full-width">
+            <h3><span class="icon">🔥</span>Top Pain Points by Frequency & Intensity</h3>
+            
+            <div class="pain-point">
+                <div class="title">1. SETUP/CONFIGURATION COMPLEXITY</div>
+                <div class="frequency"><span class="badge critical">9/11 Calls</span> Users cannot figure out initial setup. Wizard asks for entities they don't understand. Generic docs insufficient.</div>
+            </div>
+            
+            <div class="pain-point">
+                <div class="title">2. INADEQUATE SUPPORT/ENABLEMENT</div>
+                <div class="frequency"><span class="badge critical">8/11 Calls</span> Email support insufficient for complexity. Solution partners lack expertise. "Hundreds of mails" vs. one effective call.</div>
+            </div>
+            
+            <div class="pain-point">
+                <div class="title">3. CROSS-PROGRAM DEPENDENCIES</div>
+                <div class="frequency"><span class="badge high">NEW - 2/11 Calls</span> Need to manage dependencies between separate programs (run-the-business vs grow-the-business). Black line workaround unclear.</div>
+            </div>
+            
+            <div class="pain-point">
+                <div class="title">4. FEATURE PARITY GAP (Cloud vs. Data Center)</div>
+                <div class="frequency"><span class="badge high">3/11 Calls - High Intensity</span> Cloud features missing in Data Center. Primary renewal blocker. GDPR/data residency blocking cloud migration.</div>
+            </div>
+            
+            <div class="pain-point">
+                <div class="title">5. HIERARCHY LIMITATIONS</div>
+                <div class="frequency"><span class="badge high">NEW - 2/11 Calls</span> Need fourth-tier "strategic level" above epics. Current 3-tier insufficient for organizational structure.</div>
+            </div>
+            
+            <div class="pain-point">
+                <div class="title">6. ADOPTION BARRIERS / USABILITY</div>
+                <div class="frequency"><span class="badge high">7/11 Calls</span> Not intuitive for end users. Manual workarounds required at scale. Champion fatigue.</div>
+            </div>
+            
+            <div class="pain-point">
+                <div class="title">7. OBJECTIVES REPORTING GAPS</div>
+                <div class="frequency"><span class="badge medium">NEW - 1/11 Call</span> Cannot filter objectives by committed vs uncommitted. "It sucks that it lists everything."</div>
+            </div>
+            
+            <div class="pain-point">
+                <div class="title">8. CROSS-PROJECT VISIBILITY / DEPENDENCIES</div>
+                <div class="frequency"><span class="badge medium">4/11 Calls</span> Need "big picture overview" across Jira projects. Features split across multiple projects.</div>
+            </div>
+            
+            <div class="pain-point">
+                <div class="title">9. DATA RESIDENCY / GDPR COMPLIANCE</div>
+                <div class="frequency"><span class="badge medium">NEW - 1/11 Call</span> European regulations block cloud migration. Data must stay within specific countries. Stuck on Data Center.</div>
+            </div>
+        </div>
+
+        <!-- Voice of Customer -->
+        <div class="grid">
+            <div class="card">
+                <h3><span class="icon">💬</span>Voice of Customer: Top Quotes</h3>
+                
+                <div class="quote-box">
+                    <div class="quote">"We need a fourth tier, like a strategic level. I'm forced to do tricks to get entities into a meaningful group of epics."</div>
+                    <div class="author">— Jyri (Emtel, Finland/Sweden)</div>
+                </div>
+                
+                <div class="quote-box">
+                    <div class="quote">"We are lacking a tool that gives us a big picture overview of dependencies between different development streams"</div>
+                    <div class="author">— Ivan (Odo)</div>
+                </div>
+                
+                <div class="quote-box">
+                    <div class="quote">"I really like this tool, but I don't know how best I can use this tool"</div>
+                    <div class="author">— Purani (SAFe Implementation)</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">💬</span>More Critical Feedback</h3>
+                
+                <div class="quote-box">
+                    <div class="quote">"We love the reports on objectives, but it sucks that it lists everything and you can't prove them into committed and uncommitted"</div>
+                    <div class="author">— Jyri (Emtel)</div>
+                </div>
+                
+                <div class="quote-box">
+                    <div class="quote">"Can't convince colleagues anymore that it's still good and practicable and easy"</div>
+                    <div class="author">— Galina (T-Systems)</div>
+                </div>
+                
+                <div class="quote-box">
+                    <div class="quote">"I want everything in one tool. I don't want to be juggling between two tools"</div>
+                    <div class="author">— Purani (SAFe Implementation)</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Theme Clusters -->
+        <div class="card full-width">
+            <h3><span class="icon">🎯</span>6 Strategic Theme Clusters</h3>
+            
+            <div class="cluster">
+                <h4>CLUSTER 1: Implementation Debt</h4>
+                <div class="tagline">"We love the idea but can't get it running"</div>
+                <ul>
+                    <li>Setup/configuration complexity</li>
+                    <li>Inadequate onboarding support</li>
+                    <li>Lost institutional knowledge</li>
+                    <li>Documentation gaps</li>
+                    <li><strong>Calls:</strong> Ivan, Purani, Philipp, Mac, Galina, Jackie</li>
+                </ul>
+            </div>
+            
+            <div class="cluster">
+                <h4>CLUSTER 2: Organizational Friction</h4>
+                <div class="tagline">"Internal blockers prevent progress"</div>
+                <ul>
+                    <li>Difficult Jira admins</li>
+                    <li>IT gatekeepers controlling installation</li>
+                    <li>Unclear decision makers</li>
+                    <li>Long approval cycles</li>
+                    <li><strong>Calls:</strong> Mac, Philipp, Ivan, Galina</li>
+                </ul>
+            </div>
+            
+            <div class="cluster">
+                <h4>CLUSTER 3: Adoption at Scale</h4>
+                <div class="tagline">"Works for us but teams can't use it"</div>
+                <ul>
+                    <li>Low company-wide adoption</li>
+                    <li>Not intuitive for end users</li>
+                    <li>Manual workarounds don't scale</li>
+                    <li>Champion bottlenecks</li>
+                    <li><strong>Calls:</strong> Radek, Galina, Amanda, Mac</li>
+                </ul>
+            </div>
+            
+            <div class="cluster">
+                <h4>CLUSTER 4: Enterprise Complexity</h4>
+                <div class="tagline">"Simple for 1 team, chaos for 10+ teams"</div>
+                <ul>
+                    <li>Cross-project visibility needs</li>
+                    <li>Complex dependency mapping</li>
+                    <li>SAFe/scaled agile requirements</li>
+                    <li>Multi-layer filtering needs</li>
+                    <li>Need fourth-tier hierarchy</li>
+                    <li>Cross-program dependencies</li>
+                    <li><strong>Calls:</strong> Ivan, Ivon, Amanda, Purani, Jyri</li>
+                </ul>
+            </div>
+            
+            <div class="cluster">
+                <h4>CLUSTER 5: Product Completeness</h4>
+                <div class="tagline">"Missing features blocking us"</div>
+                <ul>
+                    <li>Cloud vs. Data Center parity</li>
+                    <li>Advanced filtering (teams/ARTs/value streams)</li>
+                    <li>Fourth-tier strategic hierarchy</li>
+                    <li>Cross-program dependency management</li>
+                    <li>Committed/uncommitted objectives filtering</li>
+                    <li>PI objectives mapping</li>
+                    <li>Bulk operations & intuitive team assignment</li>
+                    <li><strong>Calls:</strong> Radek, Ivon, Amanda, Purani, Jyri</li>
+                </ul>
+            </div>
+            
+            <div class="cluster">
+                <h4>CLUSTER 6: Regulatory & Compliance</h4>
+                <div class="tagline">"European regulations blocking adoption"</div>
+                <ul>
+                    <li>GDPR data residency requirements</li>
+                    <li>Data must stay within specific countries (Sweden, Nordic)</li>
+                    <li>Stuck on Data Center - cannot migrate to cloud</li>
+                    <li>Atlassian cloud migration creating crisis</li>
+                    <li>Credit/personal information sensitivity</li>
+                    <li><strong>Calls:</strong> Jyri/Bert (Emtel)</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Risk Alerts -->
+        <div class="risk-alert">
+            <h3 style="margin-bottom: 20px; color: #c53030;"><span class="icon">🚨</span>High-Risk Accounts: Immediate Action Required</h3>
+            
+            <div class="risk-item high">
+                <h4><span class="badge critical">Critical</span> T-Systems (Galina)</h4>
+                <p><strong>Risk:</strong> Champion burnout + team skepticism = renewal at severe risk</p>
+                <ul>
+                    <li>Working after hours trying to save adoption</li>
+                    <li>"Can't convince skeptical colleagues anymore"</li>
+                    <li>Support model (email) not working - needs live help</li>
+                    <li>PI planning pressure mounting</li>
+                </ul>
+            </div>
+            
+            <div class="risk-item high">
+                <h4><span class="badge critical">Critical</span> Odo (Ivan)</h4>
+                <p><strong>Risk:</strong> 2-year free trial with no clear path to purchase</p>
+                <ul>
+                    <li>Cannot identify decision maker or budget holder</li>
+                    <li>H explicitly stated: must purchase if they get setup working</li>
+                    <li>Risk of continuing indefinitely without revenue</li>
+                </ul>
+            </div>
+            
+            <div class="risk-item high">
+                <h4><span class="badge critical">Critical</span> Emtel (Jyri/Bert) - NEW</h4>
+                <p><strong>Risk:</strong> GDPR compliance + missing features blocking value</p>
+                <ul>
+                    <li>Stuck on Data Center due to Swedish data residency laws</li>
+                    <li>Atlassian cloud migration deadline creating urgency</li>
+                    <li>Need fourth-tier hierarchy (strategic level)</li>
+                    <li>Need cross-program dependencies for run/grow business separation</li>
+                    <li>Objectives reporting needs committed/uncommitted filter</li>
+                    <li>PI planning in 2.5 weeks - time pressure</li>
+                </ul>
+            </div>
+            
+            <div class="risk-item high">
+                <h4><span class="badge critical">Critical</span> Radek/Data Center Customer</h4>
+                <p><strong>Risk:</strong> Cloud feature parity blocking renewal</p>
+                <ul>
+                    <li>Low company-wide adoption</li>
+                    <li>Decision maker is PMO head (not Radek)</li>
+                    <li>May not renew if parity gap persists</li>
+                </ul>
+            </div>
+            
+            <div class="risk-item medium">
+                <h4><span class="badge high">High</span> Mac/Leadership Demo</h4>
+                <p><strong>Risk:</strong> Technical issues before critical leadership presentation</p>
+                <ul>
+                    <li>Sprint syncing problems, stories not showing</li>
+                    <li>Leadership skeptical + time pressure (PI closing)</li>
+                    <li>Difficult Jira admin blocking progress</li>
+                </ul>
+            </div>
+            
+            <div class="risk-item medium">
+                <h4><span class="badge high">High</span> Philipp (Switzerland)</h4>
+                <p><strong>Risk:</strong> Evaluating alternatives (Agilehive, Big Picture)</p>
+                <ul>
+                    <li>Easy Agile is first choice but not only choice</li>
+                    <li>Configuration blockers exist</li>
+                    <li>Demos scheduled imminently - must perform</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Top Opportunities -->
+        <div class="card full-width">
+            <h3><span class="icon">🎯</span>Top 6 Strategic Opportunities</h3>
+            
+            <div class="opportunity">
+                <h4>1. "Enterprise Hierarchy Pack" - Fourth Tier + Cross-Program Dependencies</h4>
+                <p>Build strategic-level hierarchy above epics. Enable cross-program dependency visualization and management. Support run-the-business / grow-the-business separation use case.</p>
+                <p class="target">Target: Jyri/Emtel (immediate need), large enterprise customers with complex structures</p>
+            </div>
+            
+            <div class="opportunity">
+                <h4>2. "European Data Residency Solution"</h4>
+                <p>Partner with Atlassian on Nordic/EU data center solution. Create compliance certification for GDPR. Position as only scaled agile tool for regulated European industries.</p>
+                <p class="target">Target: Emtel, financial services, healthcare in Europe (massive TAM)</p>
+            </div>
+            
+            <div class="opportunity">
+                <h4>3. "White Glove Onboarding" Package</h4>
+                <p>Bundle hands-on setup calls with every purchase. First 30 days: weekly check-ins + configuration workshops. Guarantee functional board within 2 weeks or money back.</p>
+                <p class="target">Target: Ivan, Purani, Philipp, Jackie, Mac types</p>
+            </div>
+            
+            <div class="opportunity">
+                <h4>4. "SAFe Accelerator" Positioning</h4>
+                <p>Market explicitly to SAFe transformations. Feature PI objectives mapping prominently. Include ART/value stream filtering roadmap. Pre-built SAFe templates. Add committed/uncommitted objectives filter.</p>
+                <p class="target">Target: Purani, Ivon, Amanda, Galina, Jyri (SAFe users are most engaged segment)</p>
+            </div>
+            
+            <div class="opportunity">
+                <h4>5. "Data Center Feature Parity Sprint"</h4>
+                <p>Publish transparent cloud-DC roadmap. Quarterly updates on gaps closing. Prioritize: objectives filtering, fourth-tier hierarchy, cross-program dependencies. Give DC customers early beta access.</p>
+                <p class="target">Target: Radek, Jyri/Emtel, all Data Center customers facing Atlassian deadline</p>
+            </div>
+            
+            <div class="opportunity">
+                <h4>6. "Fast-Track POC" Program</h4>
+                <p>30-day structured POC with milestones. Weekly checkpoint calls. Success criteria defined upfront. Commitment: purchase or clear "no" within 30 days.</p>
+                <p class="target">Target: Ivan (ending 2-year limbo), Philipp (extended trials waste both sides' time)</p>
+            </div>
+        </div>
+
+        <!-- Key Patterns -->
+        <div class="grid">
+            <div class="card">
+                <h3><span class="icon">🔍</span>Pattern: "The Last Mile Problem"</h3>
+                <p style="margin-bottom: 15px;">Users see value in other teams' usage but can't figure out how to replicate it.</p>
+                <ul style="margin-left: 20px; color: #4a5568;">
+                    <li>Ivan saw "fancy" roadmaps but can't recreate</li>
+                    <li>Gap between demo appeal and implementation</li>
+                    <li>Multiple 18-24 month trials without conversion</li>
+                </ul>
+            </div>
+            
+            <div class="card">
+                <h3><span class="icon">🔍</span>Pattern: "Support Model Mismatch"</h3>
+                <p style="margin-bottom: 15px;">Complexity requires hands-on help, not documentation.</p>
+                <ul style="margin-left: 20px; color: #4a5568;">
+                    <li>Galina: "hundreds of mails" wasted, one call solved it</li>
+                    <li>Champions burning out trying alone</li>
+                    <li>Email insufficient for configuration complexity</li>
+                </ul>
+            </div>
+            
+            <div class="card">
+                <h3><span class="icon">🔍</span>Pattern: "European Regulatory Wall"</h3>
+                <p style="margin-bottom: 15px;">GDPR/data residency creating cloud migration crisis.</p>
+                <ul style="margin-left: 20px; color: #4a5568;">
+                    <li>Emtel stuck on DC - data can't leave Sweden</li>
+                    <li>Credit/personal information = highly regulated</li>
+                    <li>Atlassian DC sunset creating existential threat</li>
+                </ul>
+            </div>
+            
+            <div class="card">
+                <h3><span class="icon">🔍</span>Pattern: "Hierarchy Gap at Scale"</h3>
+                <p style="margin-bottom: 15px;">Enterprise customers outgrow 3-tier structure.</p>
+                <ul style="margin-left: 20px; color: #4a5568;">
+                    <li>Jyri: forced to "do tricks" with current tiers</li>
+                    <li>Need strategic level above epics</li>
+                    <li>13 teams, 5 streams = complexity explosion</li>
+                </ul>
+            </div>
+        </div>
+
+    </div>
+</body>
+</html>
